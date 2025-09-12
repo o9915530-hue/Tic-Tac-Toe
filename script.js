@@ -1,5 +1,8 @@
 const cells = document.querySelectorAll(".cell");
 const [xScore, drawScore, oScore] = document.querySelectorAll(".result__value");
+const modal = document.querySelector(".modal");
+const modalTitle = document.querySelector(".modal__title");
+const modalButton = document.querySelector(".modal__button");
 const winCombinations = [
   [0, 1, 2],
   [3, 4, 5],
@@ -11,6 +14,8 @@ const winCombinations = [
   [2, 4, 6],
 ];
 let player = "x";
+
+modalButton.addEventListener("click", restartGame);
 
 cells.forEach((cell) => {
   cell.addEventListener("click", () => {
@@ -28,6 +33,7 @@ cells.forEach((cell) => {
 });
 
 function checkWin() {
+  let isWin = false;
   winCombinations.forEach((combination) => {
     const [index1, index2, index3] = combination;
     if (
@@ -35,7 +41,45 @@ function checkWin() {
       cells[index2].textContent === player &&
       cells[index3].textContent === player
     ) {
-      alert("Win!!!");
+      showModal(`Player ${player} win!`);
+      calculateScore(player);
+      isWin = true;
     }
   });
+  if (!isWin) {
+    let isDraw = true;
+    cells.forEach((cell) => {
+      if (!cell.textContent) {
+        isDraw = false;
+      }
+    });
+    if (isDraw) {
+      showModal("Draw");
+      calculateScore();
+    }
+  }
+}
+
+function showModal(text) {
+  modalTitle.textContent = text;
+  modal.classList.add("modal__active");
+}
+
+function restartGame() {
+  modal.classList.remove("modal__active");
+  cells.forEach((cell) => {
+    cell.textContent = "";
+    cell.classList.remove("x", "o");
+  });
+  player = "x";
+}
+
+function calculateScore(winner) {
+  if (winner === "x") {
+    xScore.textContent = +xScore.textContent + 1;
+  } else if (winner === "o") {
+    oScore.textContent = +oScore.textContent + 1;
+  } else {
+    drawScore.textContent = +drawScore.textContent + 1;
+  }
 }
